@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartPark – Smart Parking Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Top Horizontal Navigation Bar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <span class="brand-badge" aria-hidden="true">P</span>
+          <span class="brand-title">SmartPark</span>
+        </a>
+
+        <nav id="topNavLinks" class="top-nav" aria-label="Main Navigation">
+          <button class="nav-link active" type="button" data-page="dashboard">Dashboard</button>
+          <button class="nav-link" type="button" data-page="booking">Book a slot</button>
+          <button class="nav-link" type="button" data-page="calculator">Fee calculator</button>
+          <button class="nav-link" type="button" data-page="my-bookings">
+            <span>My bookings</span>
+            <span id="navActiveCount" class="nav-count">0</span>
+          </button>
+          <button class="nav-link" type="button" data-page="admin">Admin</button>
+          <button class="nav-link" type="button" data-page="about">About</button>
+        </nav>
+      </div>
+
+      <div class="navbar-right">
+        <div class="availability-pill" title="Available parking slots">
+          <span class="avail-dot"></span>
+          <span id="topbarAvailableText">20 / 20 Available</span>
+        </div>
+
+        <!-- Auth Session Controls -->
+        <div id="navLoggedOutGroup" class="auth-nav-group">
+          <button id="openUserAuthBtn" class="btn btn-outline btn-sm" type="button">User Login</button>
+        </div>
+        <div id="navLoggedInGroup" class="auth-nav-group hidden">
+          <span id="navSessionBadge" class="session-pill">User</span>
+          <button id="navLogoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+        </div>
+
+        <button id="headerQuickBookBtn" class="btn btn-amber btn-sm" type="button">+ Quick Book</button>
+        <button id="menuToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <nav id="mobileNavDrawer" class="mobile-nav hidden" aria-label="Mobile Navigation">
+      <button class="nav-link active" type="button" data-page="dashboard">Dashboard</button>
+      <button class="nav-link" type="button" data-page="booking">Book a slot</button>
+      <button class="nav-link" type="button" data-page="calculator">Fee calculator</button>
+      <button class="nav-link" type="button" data-page="my-bookings">My bookings</button>
+      <button class="nav-link" type="button" data-page="admin">Admin</button>
+      <button class="nav-link" type="button" data-page="about">About &amp; Contact</button>
+    </nav>
+  </header>
+
+  <main class="page-container">
+    <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+    <section id="page-dashboard" class="page-view active">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Parking Dashboard</h1>
+          <p class="section-sub">Real-time simulated slot occupancy across Zone A &amp; Zone B (20 total slots).</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-go="my-bookings">My bookings</button>
+          <button id="dashQuickBookBtn" class="btn btn-amber btn-sm" type="button">Book a slot</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid kpi-grid-4">
+        <article class="card kpi-card">
+          <span class="kpi-label">TOTAL PARKING SLOTS</span>
+          <strong id="dashTotalSlots" class="kpi-value">20</strong>
+          <span class="kpi-meta">Zone A (10) &bull; Zone B (10)</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">AVAILABLE SLOTS</span>
+          <strong id="dashAvailableSlots" class="kpi-value text-green">20</strong>
+          <span class="kpi-meta">Ready for reservation</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">OCCUPIED SLOTS</span>
+          <strong id="dashOccupiedSlots" class="kpi-value text-red">0</strong>
+          <span class="kpi-meta">Active reservations</span>
+        </article>
+
+        <article class="card kpi-card">
+          <span class="kpi-label">TOTAL BOOKINGS</span>
+          <strong id="dashTotalBookings" class="kpi-value text-amber">0</strong>
+          <span id="dashActiveBookingsMeta" class="kpi-meta">0 active reservations</span>
+        </article>
+      </div>
+
+      <!-- Availability Visualization + Live Slot Map -->
+      <div class="two-col-grid">
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Parking Availability Overview</h2>
+              <p class="panel-sub">Zone occupancy distribution</p>
+            </div>
+            <span id="occupancyBadge" class="status-pill status-completed">0% Occupied</span>
+          </div>
+
+          <div class="viz-body">
+            <div class="donut-wrapper">
+              <svg class="donut-chart" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="donut-track" cx="70" cy="70" r="54"></circle>
+                <circle id="occupancyRing" class="donut-fill" cx="70" cy="70" r="54" stroke-dasharray="339.292" stroke-dashoffset="339.292"></circle>
+              </svg>
+              <div class="donut-center">
+                <strong id="donutPercent">0%</strong>
+                <span>Occupied</span>
+              </div>
+            </div>
+
+            <div class="zone-progress-list">
+              <div class="zone-progress-item">
+                <div class="zone-progress-top">
+                  <span>Zone A (A1–A10)</span>
+                  <strong id="zoneACountText">10 / 10 Free</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="zoneAProgress" class="progress-fill progress-green" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div class="zone-progress-item">
+                <div class="zone-progress-top">
+                  <span>Zone B (B1–B10)</span>
+                  <strong id="zoneBCountText">10 / 10 Free</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="zoneBProgress" class="progress-fill progress-green" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div class="viz-legend-pills">
+                <span class="mini-stat"><i class="dot dot-green"></i> Available: <strong id="vizAvailCount">20</strong></span>
+                <span class="mini-stat"><i class="dot dot-red"></i> Booked: <strong id="vizBookedCount">0</strong></span>
+                <span class="mini-stat"><i class="dot dot-amber"></i> Selected: <strong id="vizSelectedLabel">None</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Live Parking Slot Map</h2>
+              <p class="panel-sub">Click an available green slot to select it for booking</p>
+            </div>
+            <div class="slot-legend">
+              <span class="legend-item"><i class="dot dot-green"></i> Available</span>
+              <span class="legend-item"><i class="dot dot-red"></i> Booked</span>
+              <span class="legend-item"><i class="dot dot-amber"></i> Selected</span>
+            </div>
+          </div>
+
+          <div id="dashboardSlotMap" class="zones-container"></div>
+
+          <div id="dashSelectionBar" class="selection-bar hidden">
+            <div>
+              <span class="selection-label">Selected Slot:</span>
+              <strong id="dashSelectedSlotText">-</strong>
+            </div>
+            <button id="dashProceedBookBtn" class="btn btn-amber btn-sm" type="button">Book Selected Slot</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recent Bookings -->
+      <article class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Recent Bookings</h2>
+            <p class="panel-sub">Latest reservations saved in LocalStorage</p>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-go="my-bookings">View all</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Bay</th>
+                <th>Arrival &amp; Duration</th>
+                <th>Fee</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentBookingsBody"></tbody>
+          </table>
+        </div>
+
+        <div id="recentBookingsEmpty" class="empty-state hidden">
+          <h4>No Bookings Recorded Yet</h4>
+          <p>Click "Book a slot" to create your first parking reservation.</p>
+          <button class="btn btn-amber btn-sm" type="button" data-go="booking">Book First Slot</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PAGE 2: BOOK A SLOT ==================== -->
+    <section id="page-booking" class="page-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Book a Parking Slot</h1>
+          <p class="section-sub">Reserve a bay for 1 minute up to 24 hours or 1 week.</p>
+        </div>
+      </div>
+
+      <!-- User Auth Gate (Shown when no User is logged in) -->
+      <div id="bookingAuthGate" class="card panel auth-gate-card">
+        <div class="auth-gate-content">
+          <span class="demo-tag">USER LOGIN REQUIRED (DEMO AUTH)</span>
+          <h2>Sign In or Register to Book Parking</h2>
+          <p>Create a SmartPark user account or sign in to reserve parking bays and manage your bookings. Account data is stored locally in your browser's LocalStorage.</p>
+          <div class="auth-gate-actions">
+            <button id="gateOpenLoginBtn" class="btn btn-amber" type="button">User Login</button>
+            <button id="gateOpenRegisterBtn" class="btn btn-outline" type="button">Register New Account</button>
+            <button id="gateQuickDemoUserBtn" class="btn btn-outline" type="button">Quick Sign In (Demo User)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Workspace (Shown when User is logged in) -->
+      <div id="bookingWorkspace" class="hidden">
+        <div class="card user-session-bar">
+          <div>
+            <span class="session-label">Signed in as</span>
+            <strong id="bookingSignedInUser">-</strong>
+          </div>
+          <button id="bookingSwitchUserBtn" class="btn btn-outline btn-xs" type="button">Switch Account / Logout</button>
+        </div>
+
+        <div class="booking-layout">
+          <article class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Reservation Details</h2>
+                <p class="panel-sub">Car: &#8377;20/hr &bull; Bike: &#8377;10/hr &bull; 1 min to 1 week</p>
+              </div>
+              <span class="tag-pill">Instant Lock</span>
+            </div>
+
+            <form id="bookingForm" class="form-stack" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="customerName">Customer Name <span class="req">*</span></label>
+                  <input type="text" id="customerName" placeholder="e.g., Priya Nair" maxlength="60" required />
+                </div>
+                <div class="form-group">
+                  <label for="customerPhone">Phone Number (Optional)</label>
+                  <input type="tel" id="customerPhone" placeholder="e.g., 9876543210" maxlength="15" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="vehicleNumber">Vehicle Number <span class="req">*</span></label>
+                <input type="text" id="vehicleNumber" placeholder="e.g., KA 01 MN 4821" maxlength="20" required />
+              </div>
+
+              <div class="form-group">
+                <label>Vehicle Type <span class="req">*</span></label>
+                <div class="vehicle-type-grid">
+                  <label class="radio-card">
+                    <input type="radio" name="vehicleType" value="Car" checked />
+                    <span class="radio-card-body">
+                      <strong>Car</strong>
+                      <small>&#8377;20 / hour</small>
+                    </span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="vehicleType" value="Bike" />
+                    <span class="radio-card-body">
+                      <strong>Bike</strong>
+                      <small>&#8377;10 / hour</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="parkingDate">Parking Date <span class="req">*</span></label>
+                  <input type="date" id="parkingDate" required />
+                </div>
+                <div class="form-group">
+                  <label for="entryTime">Entry Time <span class="req">*</span></label>
+                  <input type="time" id="entryTime" required />
+                </div>
+              </div>
+
+              <!-- Flexible Duration: 1 min to 24 h and 1 week -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="durationUnit">Duration Type <span class="req">*</span></label>
+                  <select id="durationUnit">
+                    <option value="minutes">Minutes (1 – 59 min)</option>
+                    <option value="hours" selected>Hours (1 – 24 hours)</option>
+                    <option value="week">1 Week (7 Days / 168 hrs)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="parkingDuration">Duration Value <span class="req">*</span></label>
+                  <input type="number" id="parkingDuration" min="1" max="24" value="2" required />
+                </div>
+              </div>
+
+              <div class="duration-presets" aria-label="Quick duration presets">
+                <span class="preset-label">Presets:</span>
+                <button type="button" class="chip-btn" data-unit="minutes" data-duration="1">1 min</button>
+                <button type="button" class="chip-btn" data-unit="minutes" data-duration="15">15 min</button>
+                <button type="button" class="chip-btn" data-unit="minutes" data-duration="30">30 min</button>
+                <button type="button" class="chip-btn" data-unit="hours" data-duration="1">1 h</button>
+                <button type="button" class="chip-btn active" data-unit="hours" data-duration="2">2 h</button>
+                <button type="button" class="chip-btn" data-unit="hours" data-duration="6">6 h</button>
+                <button type="button" class="chip-btn" data-unit="hours" data-duration="12">12 h</button>
+                <button type="button" class="chip-btn" data-unit="hours" data-duration="24">24 h</button>
+                <button type="button" class="chip-btn" data-unit="week" data-duration="1">1 Week</button>
+              </div>
+
+              <div class="form-group">
+                <label for="slotSelect">Parking Bay Selection <span class="req">*</span></label>
+                <select id="slotSelect" required>
+                  <option value="">-- Select an available slot or click on map --</option>
+                </select>
+              </div>
+
+              <div class="fee-summary-box">
+                <div class="fee-row">
+                  <span>Selected Bay</span>
+                  <strong id="feeSlotDisplay">Not Selected</strong>
+                </div>
+                <div class="fee-row">
+                  <span>Tariff Rate</span>
+                  <strong id="feeRateDisplay">&#8377;20 / hour (Car)</strong>
+                </div>
+                <div class="fee-row">
+                  <span>Duration</span>
+                  <strong id="feeDurationDisplay">2 hours</strong>
+                </div>
+                <div class="fee-divider"></div>
+                <div class="fee-total-row">
+                  <span>Estimated Total Fee</span>
+                  <strong id="feeTotalDisplay" class="fee-total-amount">&#8377;40</strong>
+                </div>
+              </div>
+
+              <div id="bookingFormError" class="form-error hidden" role="alert"></div>
+
+              <div class="form-actions">
+                <button type="reset" id="resetBookingFormBtn" class="btn btn-outline">Clear</button>
+                <button type="submit" id="confirmBookingBtn" class="btn btn-amber">Confirm Booking</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Visual Bay Selector</h2>
+                <p class="panel-sub">Click any green bay to assign it to your booking</p>
+              </div>
+              <div class="slot-legend">
+                <span class="legend-item"><i class="dot dot-green"></i> Available</span>
+                <span class="legend-item"><i class="dot dot-red"></i> Booked</span>
+                <span class="legend-item"><i class="dot dot-amber"></i> Selected</span>
+              </div>
+            </div>
+
+            <div id="bookingSlotMap" class="zones-container"></div>
+
+            <div class="info-note">
+              Booked bays are automatically locked to prevent double booking. Short minute-based slots (1–59 min) are billed pro-rata with a &#8377;1 minimum.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: FEE CALCULATOR ==================== -->
+    <section id="page-calculator" class="page-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Parking Fee Calculator</h1>
+          <p class="section-sub">Estimate parking charges from 1 minute up to 24 hours or 1 week.</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Calculate Your Tariff</h2>
+              <p class="panel-sub">Pro-rata minute billing (&#8377;1 minimum), flat hourly, and 1-week passes</p>
+            </div>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-group">
+              <label>Vehicle Category</label>
+              <div class="vehicle-type-grid">
+                <label class="radio-card">
+                  <input type="radio" name="calcVehicleType" value="Car" checked />
+                  <span class="radio-card-body">
+                    <strong>Car</strong>
+                    <small>&#8377;20 / hour</small>
+                  </span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="calcVehicleType" value="Bike" />
+                  <span class="radio-card-body">
+                    <strong>Bike</strong>
+                    <small>&#8377;10 / hour</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="calcDurationUnit">Duration Type</label>
+                <select id="calcDurationUnit">
+                  <option value="minutes">Minutes (1 – 59 min)</option>
+                  <option value="hours" selected>Hours (1 – 24 hours)</option>
+                  <option value="week">1 Week (7 Days / 168 hrs)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="calcDuration">Duration Value</label>
+                <input type="number" id="calcDuration" min="1" max="24" value="3" />
+              </div>
+            </div>
+
+            <div class="duration-presets">
+              <span class="preset-label">Presets:</span>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="minutes" data-calc-hours="1">1 min</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="minutes" data-calc-hours="15">15 min</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="minutes" data-calc-hours="30">30 min</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="hours" data-calc-hours="1">1 h</button>
+              <button type="button" class="calc-chip-btn chip-btn active" data-calc-unit="hours" data-calc-hours="3">3 h</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="hours" data-calc-hours="12">12 h</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="hours" data-calc-hours="24">24 h</button>
+              <button type="button" class="calc-chip-btn chip-btn" data-calc-unit="week" data-calc-hours="1">1 Week</button>
+            </div>
+
+            <div class="fee-summary-box">
+              <div class="fee-row">
+                <span>Hourly Rate</span>
+                <strong id="calcRateValue">&#8377;20 / hr</strong>
+              </div>
+              <div class="fee-row">
+                <span>Duration</span>
+                <strong id="calcDurationValue">3 hours</strong>
+              </div>
+              <div class="fee-divider"></div>
+              <div class="fee-total-row">
+                <span>Total Estimated Cost</span>
+                <strong id="calcTotalValue" class="fee-total-amount">&#8377;60</strong>
+              </div>
+            </div>
+
+            <button id="calcProceedBtn" class="btn btn-amber" type="button">Proceed to Book with This Estimate</button>
+          </div>
+        </article>
+
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Standard Tariff Reference</h2>
+              <p class="panel-sub">Minutes, hours, 24-hour, and 1-week rates</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Duration</th>
+                  <th>Car (&#8377;20/hr)</th>
+                  <th>Bike (&#8377;10/hr)</th>
+                </tr>
+              </thead>
+              <tbody id="calcBreakdownTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: MY BOOKINGS ==================== -->
+    <section id="page-my-bookings" class="page-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">My Bookings</h1>
+          <p class="section-sub">View your reservation details or cancel active parking bookings.</p>
+        </div>
+        <div id="myBookingsToolbar" class="toolbar-controls hidden">
+          <div class="search-wrap">
+            <input type="text" id="myBookingsSearch" placeholder="Search ID, customer, vehicle..." />
+          </div>
+          <select id="myBookingsFilter" aria-label="Filter bookings by status">
+            <option value="All">All statuses</option>
+            <option value="Active">Active (Upcoming &amp; Running)</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Running">Running</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-amber btn-sm" type="button" data-go="booking">+ Book a slot</button>
+        </div>
+      </div>
+
+      <!-- My Bookings Auth Gate -->
+      <div id="myBookingsAuthGate" class="card panel auth-gate-card">
+        <div class="auth-gate-content">
+          <span class="demo-tag">USER LOGIN REQUIRED (DEMO AUTH)</span>
+          <h2>Sign In to View Your Bookings</h2>
+          <p>Log in or register a user account to inspect your personal reservations and cancel active slots.</p>
+          <div class="auth-gate-actions">
+            <button id="myBookingsLoginBtn" class="btn btn-amber" type="button">User Login / Register</button>
+            <button id="myBookingsDemoUserBtn" class="btn btn-outline" type="button">Quick Sign In (Demo User)</button>
+          </div>
+        </div>
+      </div>
+
+      <article id="myBookingsPanel" class="card panel hidden">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Type</th>
+                <th>Slot</th>
+                <th>Arrival &amp; Duration</th>
+                <th>Total Fee</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myBookingsBody"></tbody>
+          </table>
+        </div>
+
+        <div id="myBookingsEmpty" class="empty-state hidden">
+          <h4>No Matching Bookings Found</h4>
+          <p>Create a new parking reservation to see it listed here.</p>
+          <button class="btn btn-amber btn-sm" type="button" data-go="booking">Book a slot</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PAGE 5: ADMIN PANEL ==================== -->
+    <section id="page-admin" class="page-view">
+      <!-- Demo Admin Login Gate -->
+      <div id="adminAuthGate" class="auth-center-wrap">
+        <article class="card panel admin-login-card">
+          <div class="panel-header">
+            <div>
+              <span class="demo-tag">DEMO ADMIN LOGIN (NO BACKEND AUTH)</span>
+              <h1 class="section-title" style="margin-top: 10px;">Admin Sign In</h1>
+              <p class="section-sub">Sign in to manage all parking bookings, revenue charts, and CSV exports.</p>
+            </div>
+          </div>
+
+          <form id="adminLoginForm" class="form-stack" novalidate>
+            <div class="form-group">
+              <label for="adminUsername">Admin Username <span class="req">*</span></label>
+              <input type="text" id="adminUsername" placeholder="admin" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+              <label for="adminPassword">Admin Password <span class="req">*</span></label>
+              <input type="password" id="adminPassword" placeholder="admin123" autocomplete="current-password" required />
+            </div>
+
+            <div class="demo-creds-box">
+              <div>
+                <strong>Demo Credentials:</strong> <code>admin</code> / <code>admin123</code>
+              </div>
+              <button id="fillDemoAdminBtn" class="btn btn-outline btn-xs" type="button">Auto-fill</button>
+            </div>
+
+            <div id="adminLoginError" class="form-error hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-amber">Login to Admin Panel</button>
+          </form>
+        </article>
+      </div>
+
+      <!-- Admin Workspace (Shown when Admin is logged in) -->
+      <div id="adminWorkspace" class="hidden">
+        <div class="admin-header-row">
+          <div>
+            <div class="admin-title-line">
+              <h1 class="section-title">Admin panel</h1>
+              <span class="demo-tag">DEMO ADMIN MODE (LocalStorage)</span>
+            </div>
+            <p class="section-sub">Bookings and revenue for this lot. Frontend demo simulation.</p>
+          </div>
+
+          <div class="admin-top-actions">
+            <button id="exportCsvBtn" class="btn btn-outline btn-sm" type="button">Export CSV</button>
+            <button id="loadSampleDataBtn" class="btn btn-outline btn-sm" type="button">Reset sample data</button>
+            <button id="resetAllDataBtn" class="btn btn-outline btn-sm btn-outline-danger" type="button">Clear all</button>
+            <button id="adminLockBtn" class="btn btn-outline btn-sm" type="button">Lock</button>
+            <button id="adminLogoutBtn" class="btn btn-amber btn-sm" type="button">Admin Logout</button>
+          </div>
+        </div>
+
+        <div id="adminLockBanner" class="card lock-banner hidden">
+          <div>
+            <strong>Demo Admin View Locked</strong>
+            <span>Write actions (Cancel, Mark done, Delete, Reset, Clear) are disabled while locked.</span>
+          </div>
+          <button id="adminUnlockBtn" class="btn btn-amber btn-sm" type="button">Unlock Demo Admin</button>
+        </div>
+
+        <!-- 5 Admin KPI Cards -->
+        <div class="kpi-grid kpi-grid-5">
+          <article class="card kpi-card">
+            <span class="kpi-label">BOOKED REVENUE</span>
+            <strong id="adminRevenue" class="kpi-value">&#8377;0</strong>
+            <span class="kpi-meta">Excludes cancelled</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">TODAY</span>
+            <strong id="adminTodayRevenue" class="kpi-value">&#8377;0</strong>
+            <span class="kpi-meta">Today's arrival total</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">ACTIVE</span>
+            <strong id="adminActiveBookings" class="kpi-value">0</strong>
+            <span class="kpi-meta"><span id="adminOccupiedSlots">0</span> occupied &bull; <span id="adminAvailableSlots">20</span> free</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">COMPLETED</span>
+            <strong id="adminCompletedBookings" class="kpi-value">0</strong>
+            <span class="kpi-meta">Finished sessions</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">CANCELLED</span>
+            <strong id="adminCancelledBookings" class="kpi-value">0</strong>
+            <span class="kpi-meta">Total records: <span id="adminTotalBookings">0</span></span>
+          </article>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="admin-charts-grid">
+          <article class="card panel">
+            <div class="panel-header">
+              <h2 class="chart-heading">REVENUE, LAST 7 DAYS</h2>
+            </div>
+            <div id="revenue7DaysChart" class="bar-chart-container"></div>
+          </article>
+
+          <article class="card panel">
+            <div class="panel-header">
+              <h2 class="chart-heading">REVENUE BY VEHICLE</h2>
+            </div>
+            <div id="vehicleRevenueBars" class="vehicle-bars-stack"></div>
+            <p class="chart-footnote">
+              Counts active and completed bookings by arrival date. Cancelled bookings are excluded.
+            </p>
+          </article>
+        </div>
+
+        <!-- All Bookings Table -->
+        <div class="admin-table-section">
+          <div class="admin-table-toolbar">
+            <h2 class="chart-heading">ALL BOOKINGS (<span id="adminBookingsCountBadge">0</span>)</h2>
+            <div class="toolbar-controls">
+              <div class="search-wrap">
+                <input type="text" id="adminSearchInput" placeholder="Search ID or vehicle number..." />
+              </div>
+              <select id="adminStatusFilter" aria-label="Filter admin bookings by status">
+                <option value="All">All statuses</option>
+                <option value="Upcoming">Upcoming</option>
+                <option value="Running">Running</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button id="adminClearFiltersBtn" class="btn btn-outline btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+
+          <article class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>CUSTOMER</th>
+                    <th>VEHICLE</th>
+                    <th>BAY</th>
+                    <th>ARRIVAL</th>
+                    <th>FEE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsBody"></tbody>
+              </table>
+            </div>
+
+            <div id="adminBookingsEmpty" class="empty-state hidden">
+              <h4>No Booking Records Found</h4>
+              <p>Adjust your search/filter or click "Reset sample data" to populate demo reservations.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: ABOUT & CONTACT ==================== -->
+    <section id="page-about" class="page-view">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">About &amp; Contact</h1>
+          <p class="section-sub">B.Tech Computer Science Engineering Group Project – SmartPark</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Project Overview</h2>
+              <p class="panel-sub">SmartPark – Smart Parking Management System</p>
+            </div>
+            <span class="tag-pill">B.Tech CSE</span>
+          </div>
+          <p class="body-text">
+            <strong>SmartPark</strong> is a browser-based parking management system designed to solve manual parking coordination challenges. Users can register/log in, inspect availability across Zone A (<code>A1–A10</code>) and Zone B (<code>B1–B10</code>), book slots from 1 minute up to 24 hours or 1 week, and cancel reservations on demand.
+          </p>
+          <div class="info-note">
+            <strong>Honest Academic Scope:</strong> User accounts, Admin Demo Login, and parking bookings are stored in browser <code>localStorage</code> for demonstration. It does not use a backend server, physical IoT hardware, or live payment gateways.
+          </div>
+        </article>
+
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Objectives &amp; Stack</h2>
+              <p class="panel-sub">Core goals and technologies used</p>
+            </div>
+          </div>
+          <ul class="objectives-list">
+            <li>Provide demo User Registration/Login for booking and Demo Admin Login for operations.</li>
+            <li>Support flexible booking durations from <strong>1 minute</strong> to <strong>24 hours</strong> and <strong>1 week</strong>.</li>
+            <li>Prevent double booking with instant slot state locking across Zone A &amp; B.</li>
+            <li>Visualize 7-day revenue, vehicle breakdown, and export records as CSV.</li>
+          </ul>
+          <div class="tech-pills">
+            <span class="tech-pill">HTML5</span>
+            <span class="tech-pill">CSS3 Grid &amp; Flexbox</span>
+            <span class="tech-pill">Vanilla JavaScript</span>
+            <span class="tech-pill">LocalStorage API</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Team Section -->
+      <article class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Project Team Members</h2>
+            <p class="panel-sub">B.Tech Computer Science Engineering</p>
+          </div>
+        </div>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar">UR</div>
+            <h3>Uday Raj</h3>
+            <p class="team-role">Project Leader &amp; JavaScript Developer</p>
+            <span class="team-desc">Booking engine, demo auth, 1 min–1 week pricing, charts, LocalStorage &amp; CSV export.</span>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">SC</div>
+            <h3>Suraj Kumar Chaudhary</h3>
+            <p class="team-role">Frontend Developer</p>
+            <span class="team-desc">Semantic HTML5 architecture, responsive grids, auth modals, forms, and data tables.</span>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">VG</div>
+            <h3>Varsha Gangwar</h3>
+            <p class="team-role">UI/UX Designer</p>
+            <span class="team-desc">Dark charcoal &amp; amber visual system, slot status hierarchy, typography, and layout polish.</span>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">UR</div>
+            <h3>Upsana Raj</h3>
+            <p class="team-role">Testing &amp; Documentation</p>
+            <span class="team-desc">Functional QA, double-booking verification, README documentation, and deployment guides.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Contact Section -->
+      <div class="two-col-grid">
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Contact &amp; Feedback</h2>
+              <p class="panel-sub">Saved locally for project demonstration</p>
+            </div>
+          </div>
+          <form id="contactForm" class="form-stack" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="contactName">Your Name <span class="req">*</span></label>
+                <input type="text" id="contactName" placeholder="Enter your name" maxlength="60" required />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">Email Address <span class="req">*</span></label>
+                <input type="email" id="contactEmail" placeholder="name@example.com" maxlength="80" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contactMessage">Message <span class="req">*</span></label>
+              <textarea id="contactMessage" rows="3" placeholder="Share feedback or questions about SmartPark..." maxlength="500" required></textarea>
+            </div>
+            <div id="contactFormError" class="form-error hidden" role="alert"></div>
+            <button type="submit" class="btn btn-amber">Send Message</button>
+          </form>
+        </article>
+
+        <article class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">System Summary</h2>
+              <p class="panel-sub">Quick project reference</p>
+            </div>
+          </div>
+          <div class="contact-info-list">
+            <div class="contact-info-item"><span>Project</span><strong>SmartPark – Smart Parking Management System</strong></div>
+            <div class="contact-info-item"><span>Capacity</span><strong>20 Slots (Zone A: A1–A10, Zone B: B1–B10)</strong></div>
+            <div class="contact-info-item"><span>Durations</span><strong>1 min to 24 hours &amp; 1 Week (Car &#8377;20/hr, Bike &#8377;10/hr)</strong></div>
+          </div>
+          <div id="contactMessagesList" class="contact-messages-box hidden">
+            <h4>Recent Inquiries</h4>
+            <ul id="contactMessagesItems"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- User Login & Register Modal (Demo LocalStorage Auth) -->
+  <div id="userAuthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userAuthTitle">
+    <div class="card modal-card">
+      <div class="auth-modal-top">
+        <div>
+          <span class="demo-tag">DEMO USER AUTH (LOCALSTORAGE)</span>
+          <h3 id="userAuthTitle" style="margin-top: 8px;">SmartPark User Account</h3>
+        </div>
+        <button id="closeUserAuthBtn" class="icon-btn" type="button" aria-label="Close login modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabUserLogin" class="auth-tab active" type="button">User Login</button>
+        <button id="tabUserRegister" class="auth-tab" type="button">Register Account</button>
+      </div>
+
+      <!-- User Login Form -->
+      <form id="userLoginForm" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email Address <span class="req">*</span></label>
+          <input type="email" id="loginEmail" placeholder="user@smartpark.demo" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password <span class="req">*</span></label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required />
+        </div>
+
+        <div class="demo-creds-box">
+          <div><strong>Demo User:</strong> <code>user@smartpark.demo</code> / <code>user123</code></div>
+          <button id="fillDemoUserBtn" class="btn btn-outline btn-xs" type="button">Auto-fill</button>
+        </div>
+
+        <div id="userLoginError" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-amber">Sign In</button>
+      </form>
+
+      <!-- User Register Form -->
+      <form id="userRegisterForm" class="form-stack hidden" novalidate>
+        <div class="form-group">
+          <label for="regName">Full Name <span class="req">*</span></label>
+          <input type="text" id="regName" placeholder="e.g., Aarav Sharma" maxlength="60" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="regEmail">Email Address <span class="req">*</span></label>
+            <input type="email" id="regEmail" placeholder="aarav@example.com" maxlength="80" required />
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Phone (Optional)</label>
+            <input type="tel" id="regPhone" placeholder="9876543210" maxlength="15" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Create Password <span class="req">*</span></label>
+          <input type="password" id="regPassword" placeholder="Minimum 4 characters" minlength="4" required />
+        </div>
+        <div id="userRegisterError" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-amber">Register &amp; Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Confirmation Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="card modal-card">
+      <div class="modal-header">
+        <div class="receipt-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="m9 12 2 2 4-4"></path>
+            <circle cx="12" cy="12" r="10"></circle>
+          </svg>
+        </div>
+        <h3 id="receiptTitle">Booking Confirmed!</h3>
+        <p>Your parking bay has been reserved and locked.</p>
+      </div>
+      <div id="receiptDetails" class="receipt-details"></div>
+      <div class="modal-actions">
+        <button id="receiptViewBookingsBtn" class="btn btn-outline" type="button">View My Bookings</button>
+        <button id="receiptCloseBtn" class="btn btn-amber" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="card modal-card modal-card-sm">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmMessage" class="confirm-text">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn btn-outline" type="button">Keep It</button>
+        <button id="confirmProceedBtn" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
