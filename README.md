@@ -64,10 +64,17 @@ Traditional parking facilities frequently face:
 | Layer | Technology |
 | :--- | :--- |
 | **Structure** | HTML5 (Semantic Markup) |
-| **Styling** | CSS3 (Custom Properties, Flexbox, CSS Grid, Glassmorphism) |
+| **Styling** | CSS3 (Custom Properties, Flexbox, CSS Grid, Dark Charcoal & Amber Theme) |
 | **Logic** | Vanilla JavaScript (ES6+) |
 | **Persistence** | Browser `localStorage` |
-| **Icons & Graphics** | Inline SVG Icons & SVG Donut Chart |
+| **Icons & Graphics** | Inline SVG Icons, Donut Gauge & 7-Day Revenue Bar Chart |
+
+### Demo Credentials & Pricing Quick Reference
+
+- **Demo User Login:** `user@smartpark.demo` / `user123` *(or register any new account)*
+- **Demo Admin Login:** `admin` / `admin123` *(frontend demo mode only)*
+- **Rates:** Car `₹20/hr` | Bike `₹10/hr`
+- **Supported Durations:** `1–59 min` (pro-rata, `₹1` min), `1–24 hours`, and `1 Week (7 days / 168 hrs)`
 
 ---
 
@@ -75,11 +82,11 @@ Traditional parking facilities frequently face:
 
 ```text
 SmartPark_Project/
-├── index.html          # Main application layout and page views
+├── index.html          # Main application layout, auth modals, and all page views
 ├── css/
-│   └── style.css       # Dark SaaS theme, responsive layout, glassmorphism styles
+│   └── style.css       # Dark charcoal & amber SaaS theme, responsive layout, charts
 ├── js/
-│   └── script.js       # Slot rendering, booking engine, validation, CSV & LocalStorage
+│   └── script.js       # Demo auth, 1 min–1 week pricing, booking engine, CSV & LocalStorage
 └── README.md           # Project documentation and deployment guide
 ```
 
@@ -90,29 +97,31 @@ SmartPark_Project/
 No build tools, package managers, or paid APIs are required.
 
 ### Option A: Open Directly in Browser
-1. Download or clone the `SmartPark_Project` folder.
-2. Double-click `index.html` to open it in Google Chrome, Microsoft Edge, or Firefox.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/udayraj7366/Smart-parking-management.git
+   ```
+2. Open `index.html` in Google Chrome, Microsoft Edge, or Firefox.
 
 ### Option B: Run in Visual Studio Code (Recommended)
-1. Open **VS Code**.
-2. Click **File → Open Folder...** and select `SmartPark_Project`.
-3. Install the **Live Server** extension (by Ritwick Dey) if not already installed.
-4. Right-click `index.html` and select **Open with Live Server** (or click **Go Live** in the bottom-right status bar).
-5. Your browser will open `http://127.0.0.1:5500/index.html`.
+1. Open **VS Code** and select **File → Open Folder...** → choose the project folder.
+2. Install the **Live Server** extension (`ritwickdey.LiveServer`).
+3. Right-click `index.html` and select **Open with Live Server** (or click **Go Live**).
+4. Your browser will open `http://127.0.0.1:5500/index.html`.
 
 ---
 
 ## 8. How to Upload to GitHub
 
-1. Create a new repository on [GitHub](https://github.com) named `smartpark-parking-system`.
-2. Open a terminal inside the `SmartPark_Project` folder and run:
+1. Create a repository on [GitHub](https://github.com) (e.g., `Smart-parking-management`).
+2. Open a terminal inside the project folder and run:
 
 ```bash
 git init
 git add .
 git commit -m "Initial commit: SmartPark Smart Parking Management System"
 git branch -M main
-git remote add origin https://github.com/<your-username>/smartpark-parking-system.git
+git remote add origin https://github.com/udayraj7366/Smart-parking-management.git
 git push -u origin main
 ```
 
@@ -123,9 +132,9 @@ git push -u origin main
 ### Option A: Vercel Dashboard (via GitHub)
 1. Go to [vercel.com](https://vercel.com) and sign in with your GitHub account.
 2. Click **Add New... → Project**.
-3. Import your `smartpark-parking-system` GitHub repository.
-4. Leave Framework Preset as **Other** (static site) and Root Directory as `./` (or `SmartPark_Project` if pushed inside a parent repo).
-5. Click **Deploy**. Vercel will publish your live HTTPS URL in seconds.
+3. Import your `udayraj7366/Smart-parking-management` repository.
+4. Leave Framework Preset as **Other** (static site) and Root Directory as `./`.
+5. Click **Deploy** to publish your live HTTPS URL.
 
 ### Option B: Vercel CLI
 ```bash
@@ -140,7 +149,7 @@ vercel
 
 - **Frontend-Only Persistence:** Data is stored in the browser's `localStorage`, meaning bookings are local to the specific browser/device and are not shared across different users over a network.
 - **No Real-Time Hardware Integration:** Slot availability is simulated in software rather than read from physical ultrasonic or camera-based IoT sensors.
-- **Demo Admin Mode:** The Admin Panel does not enforce server-side authentication and is intended solely for demonstration.
+- **Demo Authentication:** User registration/login and the Admin Panel use frontend `localStorage` simulation rather than server-side authentication.
 - **Simulated Payments:** Fee calculation is displayed for estimation only; no live payment gateway is integrated.
 
 ---
@@ -161,6 +170,6 @@ vercel
 | :- | :--- | :--- |
 | 1 | **Uday Raj** | **Project Leader and JavaScript Developer** — Application architecture, slot state engine, booking validation, LocalStorage persistence, and CSV export. |
 | 2 | **Suraj Kumar Chaudhary** | **Frontend Developer** — Semantic HTML5 structure, responsive layout implementation, forms, and interactive data tables. |
-| 3 | **Varsha Gangwar** | **UI/UX Designer** — Dark SaaS theme design, glassmorphism cards, color hierarchy, typography, and slot state indicators. |
+| 3 | **Varsha Gangwar** | **UI/UX Designer** — Dark charcoal & amber SaaS theme design, card hierarchy, typography, and slot state indicators. |
 | 4 | **Upsana Raj** | **Testing and Documentation** — End-to-end functional testing, edge-case verification, README documentation, and deployment guides. |
 
